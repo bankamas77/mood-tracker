@@ -1,3 +1,4 @@
+// Практикум 15: безпека — перевірка даних зі сховища (sanitizeRecord), без жодного використання небезпечних HTML-вставок (див. SECURITY.md).
 // Практикум 14: власний Node.js-сервер (server/server.js), клієнтський fetch перемкнуто на /api/mood-entries.
 // Практикум 13: SPA — hash-роутер (#/, #/history, #/history/:id, #/stats), усі «сторінки» рендеряться в #app.
 // Практикум 12: Canvas-графік динаміки настрою (requestAnimationFrame) за даними з IndexedDB.
@@ -27,11 +28,33 @@ const STORAGE_KEY = 'moodEntries';
 function loadFromLocalStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     console.error('Пошкоджені дані в localStorage:', error);
     return [];
   }
+}
+
+// Практикум 15: дані в localStorage/IndexedDB недовірені — їх міг змінити будь-який скрипт на сторінці
+// або користувач у DevTools. Перед використанням перевіряємо форму запису; некоректний запис повертає null.
+function sanitizeRecord(raw, requireId = true) {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const mood = Number(raw.mood);
+  const hasId = Number.isInteger(raw.id);
+  const validDate = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date);
+
+  if (!validDate || !Number.isInteger(mood) || mood < 1 || mood > 5) return null;
+  if (requireId && !hasId) return null;
+
+  const record = {
+    date: raw.date,
+    mood,
+    note: typeof raw.note === 'string' ? raw.note.slice(0, 200) : '',   // у формі maxlength = 200
+  };
+  if (hasId) record.id = raw.id;
+  return record;
 }
 
 // Vue.reactive робить масив реактивним; спочатку порожній — його заповнює initStorage() з IndexedDB
@@ -102,7 +125,9 @@ async function migrateFromLocalStorage() {
     return;
   }
 
-  const saved = loadFromLocalStorage();
+  const saved = loadFromLocalStorage()
+    .map(record => sanitizeRecord(record, false))
+    .filter(Boolean);
   const existing = await getAllItems();
 
   if (existing.length === 0 && saved.length > 0) {
@@ -388,7 +413,7 @@ function showError(message) {
 
 // Рендер списку записів із сервера (той самий підхід, що й у практикумі 7)
 function renderApiRecords(entries) {
-  apiList.innerHTML = '';
+  apiList.replaceChildren();
 
   for (const entry of entries) {
     const card = document.createElement('article');
@@ -425,14 +450,14 @@ async function loadComments() {
     const data = await response.json();
 
     if (data.length === 0) {
-      apiList.innerHTML = '';
+      apiList.replaceChildren();
       showError('Записів поки немає.');
       return;
     }
 
     renderApiRecords(data);
   } catch (error) {
-    apiList.innerHTML = '';
+    apiList.replaceChildren();
     showError('Записи тимчасово недоступні');
     console.error(error);
   } finally {
@@ -795,7 +820,11 @@ renderRoute();
 async function initStorage() {
   try {
     await migrateFromLocalStorage();
-    const items = await getAllItems();
+    const stored = await getAllItems();
+    const items = stored.map(record => sanitizeRecord(record)).filter(Boolean);
+    if (items.length < stored.length) {
+      console.warn(`Пропущено некоректних записів у сховищі: ${stored.length - items.length}`);
+    }
     items.sort((a, b) => b.date.localeCompare(a.date));
     moodRecords.splice(0, moodRecords.length, ...items);
     updateSummary();

@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');   // корінь застосунку:
 const entries = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'mood-entries.json'), 'utf8'));
 
 // Що дозволено роздавати з кореня проєкту (server/, .git тощо назовні не віддаємо)
-const PUBLIC_ITEMS = ['index.html', 'script.js', 'css', 'assets'];
+const PUBLIC_ITEMS = ['index.html', 'script.js', 'css', 'assets', 'security'];
 
 // Content-Type за розширенням файлу
 const MIME = {

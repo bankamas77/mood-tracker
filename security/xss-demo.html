@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Демо XSS: до і після (практикум 15)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #3a3a3a; }
+    h1 { color: #4b3d78; }
+    .box { border: 2px solid #d8cdf0; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+    .bad { border-color: #9a4437; }
+    .good { border-color: #2b6b63; }
+    input { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+    button { margin-top: .5rem; padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+    .out { margin-top: .75rem; padding: .5rem; background: #f4f1fa; min-height: 2rem; }
+    code { background: #eceaf3; padding: 0 .25rem; }
+  </style>
+</head>
+<body>
+  <h1>Демо XSS: до і після</h1>
+  <p>Навчальна сторінка практикуму 15. Тестовий рядок підставляється в поле «Нотатка» двома способами. Сам застосунок «Трекер настрою» вже використовує безпечний спосіб (Vue <code>{{ }}</code> і <code>textContent</code>).</p>
+
+  <label for="note">Нотатка (тестовий рядок):</label>
+  <input id="note" type="text" value="<img src=x onerror=&quot;alert('XSS')&quot;>">
+
+  <div class="box bad">
+    <h2>ДО: вразливо (innerHTML)</h2>
+    <p>Дані користувача вставляються в розмітку як HTML. Натискання кнопки запускає <code>alert</code>.</p>
+    <button id="bad-btn" type="button">Показати нотатку (небезпечно)</button>
+    <div class="out" id="bad-out"></div>
+  </div>
+
+  <div class="box good">
+    <h2>ПІСЛЯ: безпечно (textContent)</h2>
+    <p>Той самий рядок виводиться як звичайний текст: <code>alert</code> не з'являється.</p>
+    <button id="good-btn" type="button">Показати нотатку (безпечно)</button>
+    <div class="out" id="good-out"></div>
+  </div>
+
+  <script>
+    const note = document.querySelector('#note');
+
+    // ДО: рядок користувача потрапляє в innerHTML — тег <img onerror> виконується
+    document.querySelector('#bad-btn').addEventListener('click', () => {
+      document.querySelector('#bad-out').innerHTML = `<h3>Нотатка:</h3><p>${note.value}</p>`;
+    });
+
+    // ПІСЛЯ: createElement + textContent — рядок завжди трактується як текст
+    document.querySelector('#good-btn').addEventListener('click', () => {
+      const out = document.querySelector('#good-out');
+      const heading = document.createElement('h3');
+      heading.textContent = 'Нотатка:';
+      const paragraph = document.createElement('p');
+      paragraph.textContent = note.value;
+      out.replaceChildren(heading, paragraph);
+    });
+  </script>
+</body>
+</html>

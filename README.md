@@ -21,3 +21,5 @@
 Практикум 14: власний Node.js-сервер (server/server.js, модуль http): ендпоінти /api/mood-entries, роздача статики; клієнтський fetch перемкнуто на локальний API.
 
 Запуск: `cd server && node server.js`, далі відкрити http://localhost:3000.
+
+Практикум 15: аудит безпеки (див. SECURITY.md): перевірка даних зі сховища (sanitizeRecord), без innerHTML, демо XSS у security/xss-demo.html.
