@@ -1,0 +1,11 @@
+{
+  "name": "mood-tracker-server",
+  "version": "1.0.0",
+  "description": "Найпростіший локальний сервер для застосунку «Трекер настрою» (практикум 14)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "private": true,
+  "license": "ISC"
+}

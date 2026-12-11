@@ -1,3 +1,4 @@
+// Практикум 14: власний Node.js-сервер (server/server.js), клієнтський fetch перемкнуто на /api/mood-entries.
 // Практикум 13: SPA — hash-роутер (#/, #/history, #/history/:id, #/stats), усі «сторінки» рендеряться в #app.
 // Практикум 12: Canvas-графік динаміки настрою (requestAnimationFrame) за даними з IndexedDB.
 // Практикум 11 (частина 2): збереження записів в IndexedDB (сховище moodEntries) + одноразова міграція з localStorage.
@@ -363,18 +364,15 @@ form.addEventListener('submit', async event => {
 
 // ===== Практикум 9: запит до API (fetch / async / await) =====
 
-// API: JSONPlaceholder, коментарі до посту №1 (мок-дані):
-// name — заголовок запису, body — текст нотатки, email — автор
-// https://jsonplaceholder.typicode.com/comments?postId=1
-const API_URL = 'https://jsonplaceholder.typicode.com/comments?postId=1';
+// Практикум 14: замість зовнішнього JSONPlaceholder (практикум 9) запит іде на власний сервер:
+// GET /api/mood-entries?limit=5 — останні 5 демо-записів настрою (id, date, mood, note).
+// Відносна адреса працює, коли сторінку віддає той самий Node-сервер (http://localhost:3000).
+const API_URL = '/api/mood-entries?limit=5';
 
 const apiList = document.querySelector('#api-list');
 const apiLoading = document.querySelector('#api-loading');
 const apiError = document.querySelector('#api-error');
 const reloadBtn = document.querySelector('#reload-btn');
-
-// Робить першу літеру великою (name в API приходить з малої)
-const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Показує або ховає стан завантаження і блокує кнопку «Оновити»
 function showLoading(isLoading) {
@@ -389,24 +387,24 @@ function showError(message) {
 }
 
 // Рендер списку записів із сервера (той самий підхід, що й у практикумі 7)
-function renderApiRecords(comments) {
+function renderApiRecords(entries) {
   apiList.innerHTML = '';
 
-  for (const comment of comments) {
+  for (const entry of entries) {
     const card = document.createElement('article');
-    card.classList.add('record', 'api-record');
+    card.classList.add('record', 'api-record', `mood-${entry.mood}`);
 
     const title = document.createElement('h3');
-    title.textContent = capitalize(comment.name);
+    title.textContent = entry.date;
 
-    const author = document.createElement('p');
-    author.classList.add('mood-badge');
-    author.textContent = comment.email;
+    const badge = document.createElement('p');
+    badge.classList.add('mood-badge');
+    badge.textContent = `Настрій: ${entry.mood} — ${moodToLabel(entry.mood)}`;
 
     const note = document.createElement('p');
-    note.textContent = comment.body;
+    note.textContent = entry.note || 'Без нотатки';
 
-    card.append(title, author, note);
+    card.append(title, badge, note);
     apiList.append(card);
   }
 }

@@ -17,3 +17,7 @@
 Практикум 12: Canvas-графік динаміки настрою (requestAnimationFrame, clearRect, cancelAnimationFrame).
 
 Практикум 13: SPA — клієнтська hash-маршрутизація (#/, #/history, #/history/:id, #/stats) без перезавантаження сторінки.
+
+Практикум 14: власний Node.js-сервер (server/server.js, модуль http): ендпоінти /api/mood-entries, роздача статики; клієнтський fetch перемкнуто на локальний API.
+
+Запуск: `cd server && node server.js`, далі відкрити http://localhost:3000.
