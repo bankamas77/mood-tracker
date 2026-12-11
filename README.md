@@ -15,3 +15,5 @@
 Практикум 10: Vue 3 через CDN, компонент MoodEntry (props, v-for, computed).
 Практикум 11 (частина 2): IndexedDB (сховище moodEntries) і міграція даних із localStorage.
 Практикум 12: Canvas-графік динаміки настрою (requestAnimationFrame, clearRect, cancelAnimationFrame).
+
+Практикум 13: SPA — клієнтська hash-маршрутизація (#/, #/history, #/history/:id, #/stats) без перезавантаження сторінки.
